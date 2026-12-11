@@ -72,7 +72,7 @@ namespace AntigravityQuotaBar {
         }
 
         public bool IsCurrent(DateTimeOffset now) {
-            return Pools.Count > 0 && Fetched <= now.AddSeconds(10) && now - Fetched <= TimeSpan.FromMinutes(3);
+            return Pools.Count > 0 && Fetched <= now.AddSeconds(10) && now - Fetched <= TimeSpan.FromMinutes(15);
         }
 
         public static AntigravitySnapshot Parse(string rawOutput) {
@@ -305,11 +305,25 @@ namespace AntigravityQuotaBar {
                 throw new Exception("未检测到 agy CLI，请点击下方按钮安装并登录");
             }
 
+            Exception lastError = null;
+            for (int attempt = 0; attempt < 2; attempt++) {
+                if (attempt > 0) System.Threading.Thread.Sleep(2000);
+                try {
+                    return ReadOnce(agy);
+                } catch (Exception ex) {
+                    lastError = ex;
+                    if (ex.Message.IndexOf("登录", StringComparison.Ordinal) >= 0) throw;
+                }
+            }
+            throw lastError ?? new Exception("读取额度失败");
+        }
+
+        static AntigravitySnapshot ReadOnce(string agy) {
             string output;
             if (agy.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase) || agy.EndsWith(".bat", StringComparison.OrdinalIgnoreCase)) {
-                output = RunProcess("cmd.exe", "/c \"" + agy + "\" -p \"/usage\" --output-format json", 25000);
+                output = RunProcess("cmd.exe", "/c \"" + agy + "\" -p \"/usage\" --output-format json", 45000);
             } else {
-                output = RunProcess(agy, "-p \"/usage\" --output-format json", 25000);
+                output = RunProcess(agy, "-p \"/usage\" --output-format json", 45000);
             }
 
             var snapshot = AntigravitySnapshot.Parse(output);

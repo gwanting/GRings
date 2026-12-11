@@ -7,6 +7,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Microsoft.Win32;
 using QuotaTray;
 
 namespace AntigravityQuotaBar {
@@ -29,6 +30,7 @@ namespace AntigravityQuotaBar {
         Color outerColor = Color.FromArgb(249, 136, 179); // Warm Pink (#F988B3)
         Color innerColor = Color.FromArgb(226, 210, 174); // Light Khaki (#E2D2AE)
         static readonly string ThemeFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GRings", "theme.txt");
+        static readonly string ErrorFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GRings", "antigravity-error.txt");
 
         readonly RingClicks ringClicks;
         AntigravityCard card;
@@ -38,6 +40,7 @@ namespace AntigravityQuotaBar {
         AntigravitySnapshot snapshot;
         bool busy, closing;
         string error;
+        int consecutiveErrors;
         readonly ToolTip tip = new ToolTip();
         readonly System.Windows.Forms.Timer refresh, position;
         DateTime fetched;
@@ -141,12 +144,14 @@ namespace AntigravityQuotaBar {
                 Fetch();
                 mouseCallback = OnMouse;
                 mouseHook = SetWindowsHookEx(14, mouseCallback, GetModuleHandle(null), 0);
+                SystemEvents.PowerModeChanged += OnPowerModeChanged;
             };
             MouseEnter += (s, e) => {
-                if (snapshot == null || DateTime.Now - fetched > TimeSpan.FromSeconds(15)) Fetch();
+                if (snapshot == null || DateTime.Now - fetched > TimeSpan.FromSeconds(30)) Fetch();
             };
             FormClosed += (s, e) => {
                 closing = true;
+                SystemEvents.PowerModeChanged -= OnPowerModeChanged;
                 ringClicks.Dispose();
                 fullscreen.Dispose();
                 if (card != null) card.Dispose();
@@ -228,6 +233,15 @@ namespace AntigravityQuotaBar {
             if (card != null && card.Visible) card.UpdateQuota(snapshot, busy, error);
         }
 
+        void OnPowerModeChanged(object sender, PowerModeChangedEventArgs e) {
+            if (e.Mode != PowerModes.Resume || closing) return;
+            Task.Delay(3000).ContinueWith(_ => {
+                if (!closing && IsHandleCreated) {
+                    try { BeginInvoke(new Action(Fetch)); } catch { }
+                }
+            });
+        }
+
         async void Fetch() {
             if (busy || closing) return;
             busy = true;
@@ -239,14 +253,22 @@ namespace AntigravityQuotaBar {
                 snapshot = result;
                 fetched = result.Fetched.LocalDateTime;
                 error = null;
+                consecutiveErrors = 0;
             } catch (Exception ex) {
-                if (!closing) error = ex.Message;
+                if (!closing) {
+                    error = ex.Message;
+                    consecutiveErrors++;
+                    try {
+                        Directory.CreateDirectory(Path.GetDirectoryName(ErrorFile));
+                        File.WriteAllText(ErrorFile, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + ex.ToString());
+                    } catch { }
+                }
             } finally {
                 busy = false;
                 if (!closing) {
                     UpdateStatus();
                     Render();
-                    refresh.Interval = error == null ? 60000 : 30000;
+                    refresh.Interval = error == null ? 60000 : (consecutiveErrors <= 2 ? 15000 : 30000);
                     refresh.Start();
                 }
             }
@@ -272,7 +294,7 @@ namespace AntigravityQuotaBar {
                     DrawRing(g, new RectangleF(14, 14, 32, 32), 4.5f, valid && secondary != null ? secondary.Remaining : (double?)null, innerColor);
                     DrawPercentage(g, valid ? primary : null);
 
-                    if (error != null || (snapshot != null && !valid)) {
+                    if ((error != null && (consecutiveErrors >= 2 || snapshot == null)) || (snapshot != null && !valid)) {
                         using (var warning = new SolidBrush(Color.FromArgb(244, 183, 94))) g.FillEllipse(warning, 47, 5, 6, 6);
                     }
                 }
@@ -297,7 +319,7 @@ namespace AntigravityQuotaBar {
 
         void DrawPercentage(Graphics g, QuotaPool primary) {
             string value = primary != null && primary.Remaining.HasValue ? Math.Round(primary.Remaining.Value, MidpointRounding.AwayFromZero).ToString("0") : "--";
-            bool stale = error != null || primary == null || !primary.Remaining.HasValue;
+            bool stale = (error != null && consecutiveErrors >= 2) || primary == null || !primary.Remaining.HasValue;
             using (var format = new StringFormat(StringFormat.GenericTypographic)) {
                 format.Alignment = StringAlignment.Center;
                 format.LineAlignment = StringAlignment.Center;
