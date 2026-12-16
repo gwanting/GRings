@@ -11,6 +11,14 @@ Windows 桌面轻量化用量监控工具：单文件整合程序 **`GRings.exe`
 
 当前发布版本：**[v0.4.0](https://github.com/gwanting/GRings/releases/tag/v0.4.0)**。从 [Releases](https://github.com/gwanting/GRings/releases) 下载 `GRings.exe`。
 
+## 预览
+
+![GRings 任务栏三环预览](assets/preview-taskbar.png)
+
+![GRings 三环详情卡片](assets/preview-panels.png)
+
+![GRings 配色方案与数字样式](assets/preview-themes.png)
+
 ## 功能
 
 | 视图 | 中心数字 | 外环 | 内环 |
