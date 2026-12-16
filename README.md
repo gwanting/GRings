@@ -1,4 +1,6 @@
-﻿# GRings — Windows 任务栏 AI 额度三环
+# GRings — Windows 任务栏 AI 额度三环
+
+**中文** | [English](README.en.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform: Windows x64](https://img.shields.io/badge/Platform-Windows%20x64-0078D6.svg)](https://github.com/gwanting/GRings/releases)
