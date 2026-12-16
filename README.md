@@ -5,7 +5,7 @@
 
 > **圆环设计与制作：Wanting。** 作者：[Wanting / @gwanting](https://github.com/gwanting)
 
-Windows 桌面轻量化用量监控工具：单文件整合程序 **`GRings.exe`**，在任务栏通知区域左侧并排展示 **Antigravity**、**DeepSeek**、**Codex** 三个透明双层圆环，无需安装额外运行时，不依赖 Win-CodexBar。
+Windows 桌面轻量化用量监控工具：单文件整合程序 **`GRings.exe`**，在任务栏通知区域左侧并排展示 **Antigravity**、**DeepSeek**、**Codex** 三个透明双层圆环，无需安装额外运行时。
 
 当前发布版本：**[v0.4.0](https://github.com/gwanting/GRings/releases/tag/v0.4.0)**。从 [Releases](https://github.com/gwanting/GRings/releases) 下载 `GRings.exe`。
 
@@ -26,7 +26,7 @@ Windows 桌面轻量化用量监控工具：单文件整合程序 **`GRings.exe`
 
 ## 快速使用（推荐）
 
-1. 从 [Releases](https://github.com/gwanting/GRings/releases) 下载 `GRings.exe`（可用同页 `SHA256SUMS.txt` 校验），直接双击运行即可，无需安装 .NET 10 或 Win-CodexBar。
+1. 从 [Releases](https://github.com/gwanting/GRings/releases) 下载 `GRings.exe`（可用同页 `SHA256SUMS.txt` 校验），直接双击运行即可，无需安装额外运行时。
 2. **Codex**：本机已安装并登录 OpenAI Codex（桌面版或 CLI）即可自动读取（支持自动定位微软商店版与透传 Windows 系统代理）。
 3. **Antigravity**：本机已安装并登录官方 `agy` CLI（`irm https://antigravity.google/cli/install.ps1 | iex`）即可自动读取。
 4. **DeepSeek**：右键 DeepSeek 圆环 → 点击 **「设置 DeepSeek API 密钥…」** 输入 API Key（使用 Windows DPAPI 本机加密保存，不上传任何服务器）；如需查看「今日消费 / 今日 Token」，可点击详情面板中的「登录用量」。
