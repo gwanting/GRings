@@ -11,6 +11,14 @@ A lightweight Windows desktop usage monitor: a single-file program, **`GRings.ex
 
 Current release: **[v0.4.0](https://github.com/gwanting/GRings/releases/tag/v0.4.0)**. Download `GRings.exe` from [Releases](https://github.com/gwanting/GRings/releases).
 
+## Preview
+
+![GRings Taskbar Rings Preview](assets/preview-taskbar.png)
+
+![GRings Detail Cards Preview](assets/preview-panels.png)
+
+![GRings Themes and Digit Styles](assets/preview-themes.png)
+
 ## Features
 
 | View | Center number | Outer ring | Inner ring |
